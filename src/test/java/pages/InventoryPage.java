@@ -31,13 +31,23 @@ public class InventoryPage extends BasePage {
     }
 
     public void addProductToCart(String productName) {
+        int previousCount = Integer.parseInt(getCartBadgeCount());
+        By removeButton = removeButtonFor(productName);
         click(addToCartButtonFor(productName));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(removeButton));
+        wait.until(ExpectedConditions.textToBe(cartBadge, Integer.toString(previousCount + 1)));
     }
 
     public void removeProductFromCart(String productName) {
+        int previousCount = Integer.parseInt(getCartBadgeCount());
         By removeButton = removeButtonFor(productName);
         click(removeButton);
         wait.until(ExpectedConditions.invisibilityOfElementLocated(removeButton));
+        if (previousCount == 1) {
+            wait.until(ExpectedConditions.invisibilityOfElementLocated(cartBadge));
+        } else {
+            wait.until(ExpectedConditions.textToBe(cartBadge, Integer.toString(previousCount - 1)));
+        }
     }
 
     public String getCartBadgeCount() {
