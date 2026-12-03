@@ -5,7 +5,7 @@ A real-project-shaped automation framework, built on the SauceDemo (`h
 practice site, using Page Object Model + Cucumber BDD + TestNG + GitHub Actions CI/CD.
 
 ## Stack
-- Java 25
+- Java 21
 - Selenium 4 (Selenium Manager — no manual driver binaries needed)
 - Cucumber-JVM 7 (Gherkin feature files)
 - TestNG (runner + parallel execution)
