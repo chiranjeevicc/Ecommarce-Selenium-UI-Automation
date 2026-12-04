@@ -1,8 +1,12 @@
 package pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+
+import java.util.List;
 
 public class InventoryPage extends BasePage {
 
@@ -31,15 +35,30 @@ public class InventoryPage extends BasePage {
     }
 
     public void addProductToCart(String productName) {
-        int previousCount = Integer.parseInt(getCartBadgeCount());
+        int previousCount = getCartBadgeValue();
+        By addButton = addToCartButtonFor(productName);
         By removeButton = removeButtonFor(productName);
-        click(addToCartButtonFor(productName));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(removeButton));
+        click(addButton);
+        try {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(removeButton));
+        } catch (TimeoutException firstAttemptTimeout) {
+            List<WebElement> addButtons = driver.findElements(addButton);
+            if (addButtons.isEmpty()
+                    || !addButtons.get(0).isDisplayed()
+                    || !addButtons.get(0).isEnabled()
+                    || getCartBadgeValue() != previousCount) {
+                throw firstAttemptTimeout;
+            }
+
+            // Retry only when both the button and cart count confirm the first click had no effect.
+            click(addButton);
+            wait.until(ExpectedConditions.visibilityOfElementLocated(removeButton));
+        }
         wait.until(ExpectedConditions.textToBe(cartBadge, Integer.toString(previousCount + 1)));
     }
 
     public void removeProductFromCart(String productName) {
-        int previousCount = Integer.parseInt(getCartBadgeCount());
+        int previousCount = getCartBadgeValue();
         By removeButton = removeButtonFor(productName);
         click(removeButton);
         wait.until(ExpectedConditions.invisibilityOfElementLocated(removeButton));
@@ -51,10 +70,12 @@ public class InventoryPage extends BasePage {
     }
 
     public String getCartBadgeCount() {
-        if (!isDisplayed(cartBadge)) {
-            return "0";
-        }
-        return getText(cartBadge);
+        return Integer.toString(getCartBadgeValue());
+    }
+
+    private int getCartBadgeValue() {
+        List<WebElement> badges = driver.findElements(cartBadge);
+        return badges.isEmpty() ? 0 : Integer.parseInt(badges.get(0).getText());
     }
 
     public CartPage goToCart() {
